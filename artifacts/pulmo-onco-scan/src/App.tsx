@@ -7,7 +7,6 @@ import { AuthProvider } from "@/lib/auth";
 
 import Home from "@/pages/home";
 import UploadPage from "@/pages/upload";
-import HistoryPage from "@/pages/history";
 import LoginPage from "@/pages/auth/login";
 import RegisterPage from "@/pages/auth/register";
 import NotFound from "@/pages/not-found";
@@ -19,7 +18,6 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/upload" component={UploadPage} />
-      <Route path="/history" component={HistoryPage} />
       <Route path="/login" component={LoginPage} />
       <Route path="/register" component={RegisterPage} />
       <Route component={NotFound} />

@@ -13,7 +13,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <div className="container mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-muted-foreground">
             <Activity className="w-4 h-4" />
-            <span className="font-heading font-medium text-sm">PulmoOncoScan</span>
+            <span className="font-heading font-medium text-sm">PulmoOncoSight</span>
           </div>
           <p className="text-sm text-muted-foreground">
             Built by Final Year Project Team in collaboration with DUHS.

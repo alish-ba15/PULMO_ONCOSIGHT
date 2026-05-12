@@ -53,7 +53,7 @@ export function Navbar() {
           <div className="bg-primary/10 p-2 rounded-lg group-hover:bg-primary/20 transition-colors">
             <Activity className="w-5 h-5 text-primary" />
           </div>
-          <span className="font-heading font-bold text-xl tracking-tight">PulmoOnco<span className="text-primary">Scan</span></span>
+          <span className="font-heading font-bold text-xl tracking-tight">PulmoOnco<span className="text-primary">Sight</span></span>
         </Link>
 
         {/* Desktop Nav */}
@@ -61,14 +61,9 @@ export function Navbar() {
           {isHome && (
             <div className="flex items-center gap-6 text-sm font-medium text-muted-foreground mr-4">
               <button onClick={() => scrollToSection("home")} className="hover:text-primary transition-colors">Home</button>
-              <button onClick={() => scrollToSection("problem")} className="hover:text-primary transition-colors">The Problem</button>
-              <button onClick={() => scrollToSection("solution")} className="hover:text-primary transition-colors">Solution</button>
               <button onClick={() => scrollToSection("benchmark")} className="hover:text-primary transition-colors">Benchmark</button>
-              <button onClick={() => scrollToSection("try")} className="hover:text-primary transition-colors">Free Trail</button>
-
             </div>
           )}
-
           {isAuthenticated ? (
             <div className="flex items-center gap-4">
               <Link href="/upload">
@@ -124,9 +119,7 @@ export function Navbar() {
         <div className="md:hidden absolute top-16 left-0 right-0 bg-background border-b border-border p-4 flex flex-col gap-4 shadow-lg animate-in slide-in-from-top-2">
           {isHome && (
             <div className="flex flex-col gap-4 pb-4 border-b border-border">
-              <button onClick={() => scrollToSection("problem")} className="text-left text-muted-foreground hover:text-primary">The Problem</button>
-              <button onClick={() => scrollToSection("solution")} className="text-left text-muted-foreground hover:text-primary">Solution</button>
-              <button onClick={() => scrollToSection("benchmark")} className="text-left text-muted-foreground hover:text-primary">Benchmark</button>
+          <button onClick={() => scrollToSection("benchmark")} className="text-left text-muted-foreground hover:text-primary">Benchmark</button>
             </div>
           )}
 
@@ -138,9 +131,6 @@ export function Navbar() {
               </div>
               <Link href="/upload" onClick={() => setMobileMenuOpen(false)}>
                 <Button variant="outline" className="w-full justify-start">New Scan</Button>
-              </Link>
-              <Link href="/history" onClick={() => setMobileMenuOpen(false)}>
-                <Button variant="outline" className="w-full justify-start">History</Button>
               </Link>
               <Button variant="destructive" className="w-full justify-start mt-2" onClick={() => { logout(); setMobileMenuOpen(false); }}>
                 <LogOut className="w-4 h-4 mr-2" />

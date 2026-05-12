@@ -1,1 +1,4 @@
 node_modules
+artifacts/api-server/uploads/
+artifacts/api-server/outputs/
+artifacts/api-server/ml/venv311/

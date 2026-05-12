@@ -64,7 +64,7 @@ export default function Home() {
               Lung Cancer Detection Trained On <span className="text-gradient">Local Data.</span>
             </h3>
             <p className="text-lg md:text-xl text-muted-foreground mb-10 max-w-7xl leading-relaxed">
-              Western AI models drop in accuracy when applied to Pakistani CT scans due to demographic variance. PulmoOncoScan bridges the gap, trained specifically on DUHS data for authoritative, localized diagnostic support.
+              AI models trained on Western populations drop in accuracy when applied to Pakistani patients due to demographic and clinical variance.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-4">
               <Link href="/upload">
@@ -85,25 +85,14 @@ export default function Home() {
       {/* Live Stats Bar */}
       <section className="border-y border-border bg-secondary/30 backdrop-blur-sm py-8">
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+          <div className="grid grid-cols-2 md:grid-cols-2 gap-8">
+            
             <div className="flex flex-col items-center justify-center text-center">
-              <div className="text-4xl font-heading font-bold text-foreground mb-2">
-                {stats?.totalScans || "1,204"}
-              </div>
-              <div className="text-sm text-muted-foreground uppercase tracking-wider font-semibold">Total Scans Analyzed</div>
-            </div>
-            <div className="flex flex-col items-center justify-center text-center">
-              <div className="text-4xl font-heading font-bold text-primary mb-2">94.2%</div>
+              <div className="text-4xl font-heading font-bold text-primary mb-2">94%</div>
               <div className="text-sm text-muted-foreground uppercase tracking-wider font-semibold">Model Accuracy</div>
             </div>
             <div className="flex flex-col items-center justify-center text-center">
-              <div className="text-4xl font-heading font-bold text-accent mb-2">
-                {stats ? `${(stats.averageConfidence * 100).toFixed(1)}%` : "92.8%"}
-              </div>
-              <div className="text-sm text-muted-foreground uppercase tracking-wider font-semibold">Avg. Confidence</div>
-            </div>
-            <div className="flex flex-col items-center justify-center text-center">
-              <div className="text-4xl font-heading font-bold text-foreground mb-2">0.97</div>
+              <div className="text-4xl font-heading font-bold text-foreground mb-2">0.989</div>
               <div className="text-sm text-muted-foreground uppercase tracking-wider font-semibold">AUC Score</div>
             </div>
           </div>
@@ -111,105 +100,7 @@ export default function Home() {
       </section>
 
       {/* The Problem */}
-      <section id="problem" className="py-15 relative">
-        <div className="container mx-auto px-8 max-w-6xl">
-          <div className="max-w-3xl mx-auto text-center mb-16">
-            <h2 className="text-3xl md:text-5xl font-heading font-bold mb-6">The Demographic Gap in Medical AI</h2>
-            <p className="text-lg text-muted-foreground">
-              Most commercial AI diagnostic tools are trained overwhelmingly on North American and European datasets. When deployed in South Asia, these models often experience a significant drop in sensitivity and specificity.
-            </p>
-          </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
-            <Card className="bg-secondary/50 border-border hover:border-primary/50 transition-colors duration-300">
-              <CardContent className="p-8">
-                <ShieldAlert className="w-10 h-10 text-destructive mb-6" />
-                <h3 className="text-xl font-heading font-bold mb-4">Dataset Bias</h3>
-                <p className="text-muted-foreground">
-                  Anatomical differences, varying prevalent co-morbidities (like TB), and different scanner calibrations in local hospitals cause off-the-shelf AI to misclassify lesions.
-                </p>
-              </CardContent>
-            </Card>
-            <Card className="bg-secondary/50 border-border hover:border-primary/50 transition-colors duration-300">
-              <CardContent className="p-8">
-                <Brain className="w-10 h-10 text-primary mb-6" />
-                <h3 className="text-xl font-heading font-bold mb-4">False Negatives</h3>
-                <p className="text-muted-foreground">
-                  Standard models trained on LIDC-IDRI fail to detect subtle anomalous patterns specific to local demographics, leading to dangerous false negatives in early-stage screening.
-                </p>
-              </CardContent>
-            </Card>
-            <Card className="bg-secondary/50 border-border hover:border-primary/50 transition-colors duration-300">
-              <CardContent className="p-8">
-                <Database className="w-10 h-10 text-accent mb-6" />
-                <h3 className="text-xl font-heading font-bold mb-4">Data Scarcity</h3>
-                <p className="text-muted-foreground">
-                  Until now, there has been a severe lack of annotated, clinically verified CT scan data from Pakistani patients available for training robust deep learning architectures.
-                </p>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* The Solution / Dataset */}
-      <section id="solution" className="py-15 bg-secondary/30 border-y border-border overflow-hidden">
-        <div className="container mx-auto px-8 max-w-6xl">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
-            <div>
-              <h2 className="text-3xl md:text-5xl font-heading font-bold mb-6">The DUHS Dataset</h2>
-              <p className="text-lg text-muted-foreground mb-8">
-                PulmoOncoScan was trained from the ground up using a proprietary dataset curated in collaboration with Dow University of Health Sciences. By training directly on the target demographic, we eliminate domain shift.
-              </p>
-              <ul className="space-y-4">
-                {[
-                  "Strictly balanced classes to prevent bias",
-                  "High-resolution DICOM to PNG conversion",
-                  "Radiologist-approved ground truth labels"
-                ].map((item, i) => (
-                  <li key={i} className="flex items-start gap-3">
-                    <CheckCircle2 className="w-6 h-6 text-primary shrink-0" />
-                    <span className="text-foreground font-medium">{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="relative">
-              <div className="absolute -inset-1 bg-gradient-to-r from-primary to-accent opacity-30 blur-2xl rounded-3xl"></div>
-              <img
-                src="/images/research-team.png"
-                alt="Research Team"
-                className="relative rounded-2xl border border-border shadow-2xl object-cover aspect-video"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* How it Works */}
-      <section className="py-15">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl md:text-5xl font-heading font-bold text-center mb-16">Diagnostic Pipeline</h2>
-
-          <div className="grid md:grid-cols-3 gap-8 relative">
-            <div className="hidden md:block absolute top-1/2 left-[15%] right-[15%] h-0.5 bg-border -translate-y-1/2 z-0"></div>
-
-            {[
-              { step: "01", title: "Upload Scan", desc: "Drag and drop a patient's axial CT scan slice (PNG/JPEG) into the secure portal." },
-              { step: "02", title: "Neural Analysis", desc: "Our custom CNN architecture extracts deep features and identifies subtle nodules." },
-              { step: "03", title: "Clinical Output", desc: "Receive immediate classification (Normal/Abnormal) with a calibrated confidence score." }
-            ].map((item, i) => (
-              <div key={i} className="relative z-10 flex flex-col items-center text-center">
-                <div className="w-16 h-16 rounded-full bg-background border-2 border-primary flex items-center justify-center text-xl font-heading font-bold text-primary mb-6 shadow-[0_0_20px_rgba(var(--primary),0.2)]">
-                  {item.step}
-                </div>
-                <h3 className="text-xl font-heading font-bold mb-3">{item.title}</h3>
-                <p className="text-muted-foreground">{item.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* Benchmark Table */}
       <section id="benchmark" className="py-15 bg-secondary/30 border-y border-border">
@@ -235,35 +126,35 @@ export default function Home() {
                 <tr className="bg-primary/5 hover:bg-primary/10 transition-colors">
                   <td className="p-4 font-medium text-primary flex items-center gap-2">
                     <Microscope className="w-4 h-4" />
-                    PulmoOncoScan (Ours)
+                    ViT-Small/16 (Ours) 
                   </td>
-                  <td className="p-4 font-bold text-foreground">94.2%</td>
-                  <td className="p-4 font-bold text-foreground">0.97</td>
-                  <td className="p-4 font-bold text-foreground">0.93</td>
+                  <td className="p-4 font-bold text-foreground">94%</td>
+                  <td className="p-4 font-bold text-foreground">0.99</td>
+                  <td className="p-4 font-bold text-foreground">0.94</td>
                 </tr>
                 <tr className="hover:bg-muted/20 transition-colors">
-                  <td className="p-4 text-muted-foreground">EfficientNetB0</td>
-                  <td className="p-4">88.1%</td>
-                  <td className="p-4">0.91</td>
-                  <td className="p-4">0.87</td>
+                  <td className="p-4 text-muted-foreground">EfficientNetB3</td>
+                  <td className="p-4">95%</td>
+                  <td className="p-4">0.76</td>
+                  <td className="p-4">0.512</td>
                 </tr>
                 <tr className="hover:bg-muted/20 transition-colors">
                   <td className="p-4 text-muted-foreground">ResNet50</td>
-                  <td className="p-4">85.6%</td>
-                  <td className="p-4">0.88</td>
-                  <td className="p-4">0.84</td>
+                  <td className="p-4">99%</td>
+                  <td className="p-4">0.72</td>
+                  <td className="p-4">0.91</td>
                 </tr>
                 <tr className="hover:bg-muted/20 transition-colors">
-                  <td className="p-4 text-muted-foreground">VGG16</td>
-                  <td className="p-4">82.3%</td>
-                  <td className="p-4">0.85</td>
-                  <td className="p-4">0.80</td>
+                  <td className="p-4 text-muted-foreground">DenseNet169</td>
+                  <td className="p-4">97%</td>
+                  <td className="p-4">0.78</td>
+                  <td className="p-4">0.67</td>
                 </tr>
                 <tr className="hover:bg-muted/20 transition-colors">
-                  <td className="p-4 text-muted-foreground">CheXNet</td>
-                  <td className="p-4">79.8%</td>
-                  <td className="p-4">0.83</td>
-                  <td className="p-4">0.77</td>
+                  <td className="p-4 text-muted-foreground">DenseNet201</td>
+                  <td className="p-4">93%</td>
+                  <td className="p-4">0.81</td>
+                  <td className="p-4">0.94</td>
                 </tr>
               </tbody>
             </table>
