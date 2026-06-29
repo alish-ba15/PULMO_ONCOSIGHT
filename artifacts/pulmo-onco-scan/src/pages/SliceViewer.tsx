@@ -487,7 +487,7 @@ import { Slider } from "@/components/ui/slider";
 import { AlertTriangle, CheckCircle, Activity, Play, Pause, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const API = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
+const API = import.meta.env.VITE_API_URL || "http://localhost:8080/api";
 
 type SliceResult = {
   name: string;

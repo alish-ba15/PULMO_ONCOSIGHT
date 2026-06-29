@@ -195,8 +195,8 @@ class ViTModel(nn.Module):
 
 def get_models():
     script_dir = os.path.dirname(os.path.abspath(__file__))
-    UNET_PATH = os.path.join(script_dir, "segmetation_attentionUnet_v2_.h5")
-    VIT_PATH = os.path.join(script_dir, "vit_stage2_v3_best.pth")  # Change to your model path
+    UNET_PATH = os.path.join(script_dir, "segmetation_attentionUnetfv2_.h5")
+    VIT_PATH = os.path.join(script_dir, "vit_stage2_v3__best.pth")  # Change to your model path
     THRESHOLD = 0.3  # Optimal threshold from tuning
 
     print("Loading AI Models...")

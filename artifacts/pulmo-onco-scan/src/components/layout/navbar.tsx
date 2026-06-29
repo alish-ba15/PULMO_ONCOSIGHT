@@ -69,9 +69,7 @@ export function Navbar() {
               <Link href="/upload">
                 <Button variant="ghost" className="text-muted-foreground hover:text-foreground">New Scan</Button>
               </Link>
-              <Link href="/history">
-                <Button variant="ghost" className="text-muted-foreground hover:text-foreground">History</Button>
-              </Link>
+
               <div className="h-4 w-px bg-border mx-2"></div>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <User className="w-4 h-4" />

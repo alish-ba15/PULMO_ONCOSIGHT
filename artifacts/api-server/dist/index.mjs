@@ -80761,40 +80761,41 @@ var upload = (0, import_multer.default)({
   storage,
   fileFilter: (_req, file2, cb) => {
     const allowedExtensions = /\.(dcm|dicom|zip|png|jpg|jpeg)$/i;
-    if (file2.originalname.match(allowedExtensions)) {
-      cb(null, true);
-    } else {
-      cb(new Error("Only DCM, DICOM, ZIP, PNG, JPG, JPEG files are allowed"));
-    }
+    if (file2.originalname.match(allowedExtensions)) cb(null, true);
+    else cb(new Error("Only DCM, DICOM, ZIP, PNG, JPG, JPEG files are allowed"));
   },
   limits: { fileSize: 500 * 1024 * 1024 }
-  // 500MB limit
 });
 var extractZip = async (zipPath, extractTo) => {
   const zip = new import_adm_zip.default(zipPath);
   zip.extractAllTo(extractTo, true);
-  const extractedFiles = fs.readdirSync(extractTo);
-  const dcmFiles = extractedFiles.filter(
-    (f) => f.toLowerCase().endsWith(".dcm") || f.toLowerCase().endsWith(".dicom")
-  );
-  return dcmFiles.map((f) => path.join(extractTo, f));
+  const getAllDcmFiles = (dir) => {
+    const entries = fs.readdirSync(dir, { withFileTypes: true });
+    const files = [];
+    for (const entry of entries) {
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        files.push(...getAllDcmFiles(fullPath));
+      } else {
+        const ext = path.extname(entry.name).toLowerCase();
+        if (ext === ".dcm" || ext === ".dicom" || ext === "") {
+          files.push(fullPath);
+        }
+      }
+    }
+    return files;
+  };
+  const dcmFiles = getAllDcmFiles(extractTo);
+  console.log("DCM files found in ZIP:", dcmFiles.length);
+  return dcmFiles;
 };
 var groupFiles = (files) => {
-  const result = {
-    dicomFiles: [],
-    imageFiles: [],
-    zipFiles: []
-  };
+  const result = { dicomFiles: [], imageFiles: [], zipFiles: [] };
   for (const file2 of files) {
     const ext = path.extname(file2.originalname).toLowerCase();
-    ;
-    if (ext === ".dcm" || ext === ".dicom") {
-      result.dicomFiles.push(file2.path);
-    } else if (ext === ".zip") {
-      result.zipFiles.push(file2.path);
-    } else if (ext === ".png" || ext === ".jpg" || ext === ".jpeg") {
-      result.imageFiles.push(file2.path);
-    }
+    if (ext === ".dcm" || ext === ".dicom") result.dicomFiles.push(file2.path);
+    else if (ext === ".zip") result.zipFiles.push(file2.path);
+    else if (ext === ".png" || ext === ".jpg" || ext === ".jpeg") result.imageFiles.push(file2.path);
   }
   return result;
 };
@@ -80802,7 +80803,7 @@ router3.post("/predict", upload.array("files", 10), async (req, res) => {
   try {
     const files = req.files;
     if (!files || files.length === 0) {
-      res.status(400).json({ error: "No files provided. Please upload DICOM, images, or ZIP files." });
+      res.status(400).json({ error: "No files provided." });
       return;
     }
     const jobId = v4_default();
@@ -80813,40 +80814,40 @@ router3.post("/predict", upload.array("files", 10), async (req, res) => {
     const { dicomFiles, imageFiles, zipFiles } = groupFiles(files);
     let allDicomPaths = [...dicomFiles];
     console.log("=== FILE DEBUG ===");
-    console.log("Files received:", files.map((f) => ({ name: f.originalname, ext: path.extname(f.filename) })));
-    console.log("DICOM files:", dicomFiles.length);
-    console.log("Image files:", imageFiles.length);
-    console.log("ZIP files:", zipFiles.length);
-    console.log("==================");
+    console.log("Files received:", files.map((f) => ({ name: f.originalname, ext: path.extname(f.originalname) })));
+    console.log("DICOM:", dicomFiles.length, "Images:", imageFiles.length, "ZIP:", zipFiles.length);
     for (const zipPath of zipFiles) {
-      const extractedDicom = await extractZip(zipPath, extractedDir);
-      allDicomPaths.push(...extractedDicom);
+      try {
+        const extracted = await extractZip(zipPath, extractedDir);
+        console.log("Extracted DCM count:", extracted.length);
+        allDicomPaths.push(...extracted);
+      } catch (e) {
+        console.error("ZIP extract error:", e);
+      }
     }
+    console.log("Total allDicomPaths:", allDicomPaths.length);
     const hasDicomFiles = allDicomPaths.length > 0;
     const hasImageFiles = imageFiles.length > 0;
     if (!hasDicomFiles && !hasImageFiles) {
       res.status(400).json({ error: "No valid DICOM or image files found in upload." });
       return;
     }
-    jobs[jobId] = {
-      status: "processing",
-      uploadedFiles: files.map((f) => f.originalname),
-      dcmPaths: {}
-    };
+    jobs[jobId] = { status: "processing", uploadedFiles: files.map((f) => f.originalname), dcmPaths: {} };
     res.json({ jobId, fileCount: files.length, hasDicom: hasDicomFiles, hasImages: hasImageFiles });
     (async () => {
       try {
         let pipelineResult;
-        console.log("hasDicomFiles:", hasDicomFiles);
-        console.log("hasImageFiles:", hasImageFiles);
         if (hasDicomFiles) {
-          jobs[jobId].dcmPaths = allDicomPaths;
+          const dcmPathsMap = {};
+          for (const p of allDicomPaths) {
+            const sliceName = path.basename(p, path.extname(p));
+            dcmPathsMap[sliceName] = p;
+          }
+          jobs[jobId].dcmPaths = dcmPathsMap;
           const inputDir = path.dirname(allDicomPaths[0]);
-          const normalizedInputPath = inputDir.replace(/\\/g, "/");
-          const normalizedOutputDir = jobDir.replace(/\\/g, "/");
           const response = await axios_default.post("http://127.0.0.1:5000/process", {
-            input_path: normalizedInputPath,
-            output_dir: normalizedOutputDir,
+            input_path: inputDir.replace(/\\/g, "/"),
+            output_dir: jobDir.replace(/\\/g, "/"),
             file_type: "dicom_series"
           }, { timeout: 3e5 });
           pipelineResult = response.data;
@@ -80870,9 +80871,7 @@ router3.post("/predict", upload.array("files", 10), async (req, res) => {
           };
           const dcmPathsMap = {};
           for (const r of results) {
-            for (const slice of r.slices) {
-              dcmPathsMap[slice.name] = slice.image;
-            }
+            for (const slice of r.slices) dcmPathsMap[slice.name] = slice.image;
           }
           jobs[jobId].dcmPaths = dcmPathsMap;
         }
@@ -80880,13 +80879,7 @@ router3.post("/predict", upload.array("files", 10), async (req, res) => {
           userId: req.user?.userId ?? null,
           imagePath: null,
           prediction: pipelineResult.final_prediction,
-          confidence: (pipelineResult.abnormal_percentage || 0) / 100,
-          totalSlices: pipelineResult.total_slices,
-          validSlices: pipelineResult.valid_slices,
-          malignantCount: pipelineResult.malignant_count,
-          benignCount: pipelineResult.benign_count,
-          normalCount: pipelineResult.normal_count,
-          probabilities: pipelineResult.probabilities
+          confidence: (pipelineResult.abnormal_percentage || 0) / 100
         }).catch((e) => console.error("DB insert failed:", e));
         jobs[jobId] = {
           status: "done",
@@ -80896,12 +80889,7 @@ router3.post("/predict", upload.array("files", 10), async (req, res) => {
         };
       } catch (error40) {
         console.error("AI SERVER ERROR:", error40.response?.data || error40.message);
-        jobs[jobId] = {
-          status: "error",
-          error: error40.response?.data?.detail || "AI Processing failed",
-          uploadedFiles: jobs[jobId].uploadedFiles
-        };
-      } finally {
+        jobs[jobId] = { status: "error", error: error40.response?.data?.detail || "AI Processing failed" };
       }
     })();
   } catch (e) {
@@ -80923,13 +80911,9 @@ router3.get("/predict/result/:jobId", (req, res) => {
     res.status(404).json({ error: "Job not found" });
     return;
   }
-  if (job.status === "done") {
-    res.json({ status: "done", result: job.result });
-  } else if (job.status === "error") {
-    res.json({ status: "error", error: job.error });
-  } else {
-    res.json({ status: "processing" });
-  }
+  if (job.status === "done") res.json({ status: "done", result: job.result });
+  else if (job.status === "error") res.json({ status: "error", error: job.error });
+  else res.json({ status: "processing" });
 });
 router3.get("/predict/slice/:jobId/:sliceName", async (req, res) => {
   const { jobId, sliceName } = req.params;
