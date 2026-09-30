@@ -1,4 +1,41 @@
-node_modules
+# Node dependencies
+node_modules/
+**/node_modules/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Python virtual environment
+artifacts/api-server/ml/venv311/
+artifacts/api-server/ml/.venv/
+**/.venv/
+**/venv/
+
+# Uploaded files / patient data
 artifacts/api-server/uploads/
 artifacts/api-server/outputs/
-artifacts/api-server/ml/venv311/
+
+# Python cache
+__pycache__/
+**/__pycache__/
+*.py[cod]
+
+# Build / generated files
+dist/
+**/dist/
+build/
+**/build/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
